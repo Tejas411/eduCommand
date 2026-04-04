@@ -4,7 +4,8 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { formatDate } from '@/lib/utils'
 import Link from 'next/link'
-import { Plus, Upload, Search } from 'lucide-react'
+import { Upload, Search } from 'lucide-react'
+import { AddStudentDialog } from './AddStudentDialog'
 
 export default async function StudentsPage({
   searchParams,
@@ -71,9 +72,7 @@ export default async function StudentsPage({
               <Button variant="outline" size="sm" asChild>
                 <Link href="/dashboard/students/import"><Upload className="h-4 w-4 mr-1" />Import CSV</Link>
               </Button>
-              <Button size="sm" asChild>
-                <Link href="/dashboard/students/new"><Plus className="h-4 w-4 mr-1" />Add Student</Link>
-              </Button>
+              <AddStudentDialog />
             </div>
           )}
         </div>

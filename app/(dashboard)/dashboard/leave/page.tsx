@@ -1,11 +1,9 @@
 import { createClient } from '@/lib/supabase/server'
 import { TopBar } from '@/components/layout/TopBar'
 import { Card, CardContent } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { formatDate } from '@/lib/utils'
-import Link from 'next/link'
-import { Plus } from 'lucide-react'
+import { ApplyLeaveDialog } from './ApplyLeaveDialog'
 
 export default async function LeavePage() {
   const supabase = await createClient()
@@ -35,11 +33,7 @@ export default async function LeavePage() {
       <TopBar title="Leave Requests" />
       <div className="p-6 space-y-4">
         <div className="flex justify-end">
-          {!isAdmin && (
-            <Button size="sm" asChild>
-              <Link href="/dashboard/leave/new"><Plus className="h-4 w-4 mr-1" />Apply for Leave</Link>
-            </Button>
-          )}
+          <ApplyLeaveDialog />
         </div>
 
         <Card>

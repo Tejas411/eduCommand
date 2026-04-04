@@ -19,27 +19,34 @@ export async function POST(req: Request) {
 
   if (schoolErr) return NextResponse.json({ error: schoolErr.message }, { status: 500 })
 
-  // 2. Create auth user with metadata so the trigger creates the profile
+  // 2. Create auth user
   const { data: authData, error: authErr } = await supabase.auth.admin.createUser({
     email,
     password,
     email_confirm: true,
-    user_metadata: {
-      full_name,
-      school_id: school.id,
-      role: 'super_admin',
-    },
+    user_metadata: { full_name, school_id: school.id, role: 'super_admin' },
   })
 
   if (authErr) {
-    // Rollback school creation
     await supabase.from('schools').delete().eq('id', school.id)
     return NextResponse.json({ error: authErr.message }, { status: 500 })
   }
 
-  // 3. Sign in the new user to return a session
-  const { data: session, error: signInErr } = await supabase.auth.signInWithPassword({ email, password })
-  if (signInErr) return NextResponse.json({ error: signInErr.message }, { status: 500 })
+  // 3. Create user_profiles row manually (service role bypasses RLS — more reliable than the trigger)
+  const { error: profileErr } = await supabase
+    .from('user_profiles')
+    .insert({
+      id: authData.user.id,
+      school_id: school.id,
+      full_name,
+      role: 'super_admin',
+    })
+
+  if (profileErr) {
+    await supabase.auth.admin.deleteUser(authData.user.id)
+    await supabase.from('schools').delete().eq('id', school.id)
+    return NextResponse.json({ error: profileErr.message }, { status: 500 })
+  }
 
   return NextResponse.json({ user: authData.user, school }, { status: 201 })
 }

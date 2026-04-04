@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -32,26 +33,43 @@ export default function SignupPage() {
     setLoading(true)
     setError('')
 
-    const res = await fetch('/api/auth/signup', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        school_name: form.school_name,
-        full_name: form.full_name,
+    try {
+      // 1. Create school + user via API
+      const res = await fetch('/api/auth/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          school_name: form.school_name,
+          full_name: form.full_name,
+          email: form.email,
+          password: form.password,
+        }),
+      })
+
+      const data = await res.json()
+      if (!res.ok) {
+        setError(data.error ?? 'Signup failed')
+        return
+      }
+
+      // 2. Sign in using the browser client so the session cookie is set
+      const supabase = createClient()
+      const { error: signInErr } = await supabase.auth.signInWithPassword({
         email: form.email,
         password: form.password,
-      }),
-    })
+      })
+      if (signInErr) {
+        setError(signInErr.message)
+        return
+      }
 
-    const data = await res.json()
-    if (!res.ok) {
-      setError(data.error ?? 'Signup failed')
+      router.push('/dashboard')
+      router.refresh()
+    } catch {
+      setError('Unable to connect. Please check your internet connection and try again.')
+    } finally {
       setLoading(false)
-      return
     }
-
-    router.push('/dashboard')
-    router.refresh()
   }
 
   return (

@@ -1,10 +1,10 @@
 import { createClient } from '@/lib/supabase/server'
 import { TopBar } from '@/components/layout/TopBar'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import Link from 'next/link'
-import { Plus, Trophy, Users } from 'lucide-react'
+import { Users } from 'lucide-react'
+import { NewActivityDialog } from './NewActivityDialog'
 
 export default async function ActivitiesPage() {
   const supabase = await createClient()
@@ -31,11 +31,7 @@ export default async function ActivitiesPage() {
       <TopBar title="Extracurricular Activities" />
       <div className="p-6 space-y-4">
         <div className="flex justify-end">
-          {isAdmin && (
-            <Button size="sm" asChild>
-              <Link href="/dashboard/activities/new"><Plus className="h-4 w-4 mr-1" />New Activity</Link>
-            </Button>
-          )}
+          {isAdmin && <NewActivityDialog />}
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -62,7 +58,7 @@ export default async function ActivitiesPage() {
           ))}
           {!activities?.length && (
             <div className="col-span-3 text-center py-12 text-gray-400">
-              No activities yet. {isAdmin && <Link href="/dashboard/activities/new" className="text-primary hover:underline">Create one</Link>}
+              No activities yet.
             </div>
           )}
         </div>

@@ -34,6 +34,14 @@ export async function POST(req: Request) {
 
   if (inviteErr) return NextResponse.json({ error: inviteErr.message }, { status: 500 })
 
+  // Create user_profiles row manually (trigger removed — service role bypasses RLS)
+  await supabase.from('user_profiles').insert({
+    id: data.user.id,
+    school_id: profile!.school_id,
+    full_name: full_name ?? email,
+    role,
+  })
+
   // Send custom email (Resend) — optional, Supabase also sends one
   try {
     await sendInviteEmail({

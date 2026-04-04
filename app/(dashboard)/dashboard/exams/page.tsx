@@ -1,11 +1,10 @@
 import { createClient } from '@/lib/supabase/server'
 import { TopBar } from '@/components/layout/TopBar'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
 import { formatDate } from '@/lib/utils'
 import Link from 'next/link'
-import { Plus, BookOpen } from 'lucide-react'
+import { BookOpen } from 'lucide-react'
+import { NewExamDialog } from './NewExamDialog'
 
 export default async function ExamsPage() {
   const supabase = await createClient()
@@ -28,11 +27,7 @@ export default async function ExamsPage() {
       <TopBar title="Exams & Grades" />
       <div className="p-6 space-y-4">
         <div className="flex justify-end">
-          {isAdmin && (
-            <Button size="sm" asChild>
-              <Link href="/dashboard/exams/new"><Plus className="h-4 w-4 mr-1" />New Exam</Link>
-            </Button>
-          )}
+          {isAdmin && <NewExamDialog />}
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -56,7 +51,7 @@ export default async function ExamsPage() {
             </Card>
           )) : (
             <div className="col-span-3 py-12 text-center text-gray-400">
-              No exams yet. {isAdmin && <Link href="/dashboard/exams/new" className="text-primary hover:underline">Create the first exam</Link>}
+              No exams yet.
             </div>
           )}
         </div>

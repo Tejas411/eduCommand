@@ -12,7 +12,7 @@ Every school that signs up creates a tenant. A `schools` table holds the tenant 
 
 ### Authentication & Roles
 
-Auth is handled by Supabase Auth (email + password). On signup, a database trigger automatically creates a `user_profiles` row linked to the new auth user, stamped with their `school_id` and `role`.
+Auth is handled by Supabase Auth (email + password). On signup, the API route creates a `user_profiles` row explicitly (using the service role client) linked to the new auth user, stamped with their `school_id` and `role`.
 
 There are five roles with increasing privilege:
 
@@ -164,6 +164,9 @@ cp .env.local.example .env.local
 # Open your Supabase project → SQL Editor
 # Run supabase/migrations/001_initial_schema.sql
 # Run supabase/migrations/002_rls_policies.sql
+# Then in the SQL editor also run:
+#   DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
+#   DROP FUNCTION IF EXISTS handle_new_user();
 
 # 4. Start development server
 npm run dev
@@ -185,6 +188,8 @@ npm run type-check   # TypeScript check without emitting
 ## Key Design Decisions
 
 **No separate backend.** All API logic lives in Next.js Route Handlers under `app/api/`. This keeps the codebase in one repo and deploys as a single Vercel project.
+
+**Profile creation is explicit, not triggered.** The `on_auth_user_created` Postgres trigger has been removed. Instead, `/api/auth/signup` and `/api/auth/invite` insert a `user_profiles` row directly using the service role client immediately after creating the auth user. This avoids RLS recursion issues that arise when a trigger fires before the profile row exists.
 
 **RLS is the real security boundary.** Application-level role checks prevent unnecessary DB round-trips, but even if bypassed, RLS policies ensure a user can only read/write rows belonging to their `school_id` and permitted by their role.
 

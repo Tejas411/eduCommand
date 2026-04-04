@@ -1,11 +1,11 @@
 import { createClient } from '@/lib/supabase/server'
 import { TopBar } from '@/components/layout/TopBar'
 import { Card, CardContent } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { formatCurrency } from '@/lib/utils'
 import Link from 'next/link'
-import { ArrowLeft, Plus } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
+import { AddStructureDialog } from './AddStructureDialog'
 
 export default async function FeeStructuresPage() {
   const supabase = await createClient()
@@ -31,11 +31,7 @@ export default async function FeeStructuresPage() {
           <Link href="/dashboard/fees" className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-800">
             <ArrowLeft className="h-4 w-4" /> Back to Fees
           </Link>
-          {isAdmin && (
-            <Button size="sm" asChild>
-              <Link href="/dashboard/fees/structures/new"><Plus className="h-4 w-4 mr-1" />Add Structure</Link>
-            </Button>
-          )}
+          {isAdmin && <AddStructureDialog />}
         </div>
 
         <Card>

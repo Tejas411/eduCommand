@@ -1,9 +1,10 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { TopBar } from '@/components/layout/TopBar'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Card, CardContent } from '@/components/ui/card'
 import { formatTime, getDayName } from '@/lib/utils'
+import { AddSlotDialog } from './AddSlotDialog'
 
 const DAYS = [1, 2, 3, 4, 5, 6]
 
@@ -16,12 +17,14 @@ export default function TimetablePage() {
     fetch('/api/classes').then(r => r.json()).then(d => setClasses(d.data ?? []))
   }, [])
 
-  useEffect(() => {
+  const loadSlots = useCallback(() => {
     if (!classId) return
     fetch(`/api/timetable/${classId}`)
       .then(r => r.json())
       .then(d => setSlots(d.data ?? []))
   }, [classId])
+
+  useEffect(() => { loadSlots() }, [loadSlots])
 
   const slotsByDay = DAYS.map(day => ({
     day,
@@ -33,7 +36,7 @@ export default function TimetablePage() {
     <div>
       <TopBar title="Timetable" />
       <div className="p-6 space-y-4">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between gap-3">
           <div className="space-y-1">
             <label className="text-sm font-medium">Select Class</label>
             <Select value={classId} onValueChange={setClassId}>
@@ -45,6 +48,7 @@ export default function TimetablePage() {
               </SelectContent>
             </Select>
           </div>
+          <AddSlotDialog classId={classId} classes={classes} onSuccess={loadSlots} />
         </div>
 
         {classId && (

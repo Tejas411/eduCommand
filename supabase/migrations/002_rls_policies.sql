@@ -28,7 +28,7 @@ ALTER TABLE events                     ENABLE ROW LEVEL SECURITY;
 -- ─── Helper function: get authenticated user's school_id ─────────────────────
 CREATE OR REPLACE FUNCTION get_my_school_id()
 RETURNS UUID
-LANGUAGE SQL STABLE
+LANGUAGE SQL STABLE SECURITY DEFINER
 AS $$
   SELECT school_id FROM user_profiles WHERE id = auth.uid();
 $$;
@@ -36,7 +36,7 @@ $$;
 -- ─── Helper function: get authenticated user's role ──────────────────────────
 CREATE OR REPLACE FUNCTION get_my_role()
 RETURNS TEXT
-LANGUAGE SQL STABLE
+LANGUAGE SQL STABLE SECURITY DEFINER
 AS $$
   SELECT role FROM user_profiles WHERE id = auth.uid();
 $$;

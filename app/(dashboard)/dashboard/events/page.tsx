@@ -1,11 +1,10 @@
 import { createClient } from '@/lib/supabase/server'
 import { TopBar } from '@/components/layout/TopBar'
 import { Card, CardContent } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { formatDate, formatTime } from '@/lib/utils'
-import Link from 'next/link'
-import { Plus, CalendarDays, MapPin, Clock } from 'lucide-react'
+import { formatTime } from '@/lib/utils'
+import { MapPin, Clock } from 'lucide-react'
+import { AddEventDialog } from './AddEventDialog'
 
 export default async function EventsPage() {
   const supabase = await createClient()
@@ -64,11 +63,7 @@ export default async function EventsPage() {
       <TopBar title="School Calendar" />
       <div className="p-6 space-y-6">
         <div className="flex justify-end">
-          {isAdmin && (
-            <Button size="sm" asChild>
-              <Link href="/dashboard/events/new"><Plus className="h-4 w-4 mr-1" />Add Event</Link>
-            </Button>
-          )}
+          {isAdmin && <AddEventDialog />}
         </div>
 
         <div>

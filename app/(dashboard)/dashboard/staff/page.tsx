@@ -1,10 +1,10 @@
 import { createClient } from '@/lib/supabase/server'
 import { TopBar } from '@/components/layout/TopBar'
 import { Card, CardContent } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import Link from 'next/link'
-import { UserCog, Mail } from 'lucide-react'
+import { Mail } from 'lucide-react'
+import { InviteStaffDialog } from './InviteStaffDialog'
 
 export default async function StaffPage() {
   const supabase = await createClient()
@@ -32,11 +32,7 @@ export default async function StaffPage() {
       <TopBar title="Staff Directory" />
       <div className="p-6 space-y-4">
         <div className="flex justify-end">
-          {isAdmin && (
-            <Button size="sm" asChild>
-              <Link href="/dashboard/staff/invite">Invite Staff</Link>
-            </Button>
-          )}
+          {isAdmin && <InviteStaffDialog />}
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

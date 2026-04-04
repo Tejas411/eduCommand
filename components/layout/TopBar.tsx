@@ -1,20 +1,26 @@
+'use client'
+import { useState, useEffect } from 'react'
 import { Bell } from 'lucide-react'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
 
-export async function TopBar({ title }: { title: string }) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+interface Profile { full_name: string; role: string; photo_url?: string }
 
-  let profile = null
-  if (user) {
-    const { data } = await supabase
-      .from('user_profiles')
-      .select('full_name, role, photo_url')
-      .eq('id', user.id)
-      .single()
-    profile = data
-  }
+export function TopBar({ title }: { title: string }) {
+  const [profile, setProfile] = useState<Profile | null>(null)
+
+  useEffect(() => {
+    const supabase = createClient()
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (!user) return
+      supabase
+        .from('user_profiles')
+        .select('full_name, role, photo_url')
+        .eq('id', user.id)
+        .single()
+        .then(({ data }) => setProfile(data))
+    })
+  }, [])
 
   return (
     <header className="flex h-16 items-center justify-between border-b bg-white px-6">
@@ -28,8 +34,8 @@ export async function TopBar({ title }: { title: string }) {
             {profile?.full_name?.[0]?.toUpperCase() ?? 'U'}
           </div>
           <div className="hidden sm:block">
-            <p className="text-sm font-medium text-gray-900">{profile?.full_name ?? 'User'}</p>
-            <p className="text-xs capitalize text-gray-500">{profile?.role?.replace('_', ' ')}</p>
+            <p className="text-sm font-medium text-gray-900">{profile?.full_name ?? ''}</p>
+            <p className="text-xs capitalize text-gray-500">{profile?.role?.replace(/_/g, ' ') ?? ''}</p>
           </div>
         </div>
       </div>

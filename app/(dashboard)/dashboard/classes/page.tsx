@@ -1,9 +1,9 @@
 import { createClient } from '@/lib/supabase/server'
 import { TopBar } from '@/components/layout/TopBar'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import Link from 'next/link'
-import { Plus, Users } from 'lucide-react'
+import { Users } from 'lucide-react'
+import { NewClassDialog } from './NewClassDialog'
 
 export default async function ClassesPage() {
   const supabase = await createClient()
@@ -34,11 +34,7 @@ export default async function ClassesPage() {
       <TopBar title="Classes" />
       <div className="p-6 space-y-4">
         <div className="flex justify-end">
-          {isAdmin && (
-            <Button size="sm" asChild>
-              <Link href="/dashboard/classes/new"><Plus className="h-4 w-4 mr-1" />New Class</Link>
-            </Button>
-          )}
+          {isAdmin && <NewClassDialog />}
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -70,7 +66,7 @@ export default async function ClassesPage() {
             </Card>
           )) : (
             <div className="col-span-3 text-center py-12 text-gray-400">
-              No classes yet. {isAdmin && <Link href="/dashboard/classes/new" className="text-primary hover:underline">Create the first class</Link>}
+              No classes yet.
             </div>
           )}
         </div>

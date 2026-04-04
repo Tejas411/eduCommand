@@ -29,6 +29,11 @@ export async function updateSession(request: NextRequest) {
 
   const { pathname } = request.nextUrl
 
+  // API routes must never redirect — let route handlers return 401/403 JSON
+  if (pathname.startsWith('/api/')) {
+    return supabaseResponse
+  }
+
   // Public paths that don't require auth
   const publicPaths = ['/login', '/signup', '/accept-invite']
   const isPublic = publicPaths.some((p) => pathname.startsWith(p))

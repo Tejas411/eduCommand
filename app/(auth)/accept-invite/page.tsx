@@ -19,9 +19,14 @@ function AcceptInviteForm() {
   useEffect(() => {
     const supabase = createClient()
     supabase.auth.getUser().then(({ data: { user } }) => {
-      if (user?.email) setUserEmail(user.email)
+      if (user?.email) {
+        setUserEmail(user.email)
+      } else {
+        // No active invite session — redirect to login
+        router.replace('/login')
+      }
     })
-  }, [])
+  }, [router])
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
